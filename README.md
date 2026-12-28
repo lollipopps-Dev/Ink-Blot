@@ -2,7 +2,7 @@
 
 A homebrew puzzle game for the Nintendo DS. Blot, a little ink drop with legs, never stops walking. Draw ramps, bridges and walls with the stylus to get him to the exit before your ink runs out.
 
-> **Status:** in early development. See [CHANGELOG.md](CHANGELOG.md) for what works in each version.
+> **Status:** in early development. v0.1.0 (both screens boot) is in playtest; there is no gameplay yet. See [CHANGELOG.md](CHANGELOG.md) for what works in each version.
 
 ## Planned features
 
