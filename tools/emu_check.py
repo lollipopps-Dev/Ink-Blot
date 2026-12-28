@@ -25,12 +25,16 @@ def shot(name, frames):
 
 KEYS = [Keys.KEY_UP, Keys.KEY_DOWN, Keys.KEY_LEFT, Keys.KEY_RIGHT,
         Keys.KEY_A, Keys.KEY_B, Keys.KEY_START, Keys.KEY_SELECT]
-shot("idle.png", 200)
-emu.input.touch_set_pos(200, 50)
+shot("reveal.png", 125)
+shot("idle.png", 175)
 for key in KEYS:
     emu.input.keypad_add_key(keymask(key))
-shot("held.png", 120)
+for step in range(45):  # drag the stylus across the page
+    emu.input.touch_set_pos(40 + step * 4, 90 - step)
+    emu.cycle(False)
+shot("held.png", 1)
 emu.input.touch_release()
 for key in KEYS:
     emu.input.keypad_rm_key(keymask(key))
-shot("released.png", 120)
+shot("released.png", 30)
+shot("later.png", 150)

@@ -14,7 +14,7 @@ ELF   := build/nds/inkblot.elf
 GEN   := build/gen
 ICON  := $(GEN)/icon.bmp
 
-CORE_SRC := $(wildcard core/*.c) $(GEN)/font_data.c
+CORE_SRC := $(wildcard core/*.c) $(GEN)/font_data.c $(GEN)/scene_data.c
 WARN     := -std=gnu11 -Wall -Wextra -Werror
 
 # --- DS build ---
@@ -47,9 +47,13 @@ build/nds/%.o: %.c Makefile
 
 # --- Generated files ---
 
-$(GEN)/font_data.c: tools/gen_font.py assets/font.txt
+$(GEN)/font_data.c: tools/gen_font.py tools/art.py
 	@mkdir -p $(@D)
-	python3 $^ $@
+	python3 $< $@
+
+$(GEN)/scene_data.c: tools/gen_scene.py tools/art.py
+	@mkdir -p $(@D)
+	python3 $< $@
 
 $(ICON): tools/gen_icon.py
 	@mkdir -p $(@D)

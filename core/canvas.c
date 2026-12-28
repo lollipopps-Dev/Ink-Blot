@@ -1,57 +1,60 @@
 #include "canvas.h"
 
-#include <string.h>
+#include "art.h"
 
-#include "font.h"
-
-void canvas_fill(Canvas *c, int x, int y, int w, int h, uint8_t color)
-{
-    int x1 = x + w, y1 = y + h;
-
-    if (x < 0) x = 0;
-    if (y < 0) y = 0;
-    if (x1 > c->w) x1 = c->w;
-    if (y1 > c->h) y1 = c->h;
-    if (x >= x1) return;
-
-    for (; y < y1; y++)
-        memset(c->pixels + y * c->w + x, color, (size_t)(x1 - x));
-}
-
-void canvas_frame(Canvas *c, int x, int y, int w, int h, uint8_t color)
-{
-    canvas_fill(c, x, y, w, 1, color);
-    canvas_fill(c, x, y + h - 1, w, 1, color);
-    canvas_fill(c, x, y, 1, h, color);
-    canvas_fill(c, x + w - 1, y, 1, h, color);
-}
-
-static const uint8_t *glyph(char ch)
+static int glyph_index(char ch)
 {
     if (ch >= 'a' && ch <= 'z')
         ch = (char)(ch - 'a' + 'A');
-    if (ch < FONT_FIRST || ch >= FONT_FIRST + FONT_COUNT)
-        ch = ' ';
-    return font_rows[ch - FONT_FIRST];
+    if (ch < 32 || ch >= 96 || font_width[ch - 32] == 0)
+        return 0;
+    return ch - 32;
 }
 
-void canvas_text(Canvas *c, int x, int y, int scale, uint8_t color,
-                 const char *text)
+int canvas_text(Canvas *c, int x, int y, uint16_t color, const char *text)
 {
-    for (; *text; text++, x += (FONT_W + 1) * scale) {
-        const uint8_t *rows = glyph(*text);
+    for (; *text; text++) {
+        int g = glyph_index(*text), w = font_width[g];
+        const uint8_t *alpha = font_alpha + font_start[g];
 
-        for (int gy = 0; gy < FONT_H; gy++)
-            for (int gx = 0; gx < FONT_W; gx++)
-                if (rows[gy] >> gx & 1)
-                    canvas_fill(c, x + gx * scale, y + gy * scale,
-                                scale, scale, color);
+        for (int gy = 0; g && gy < FONT_H; gy++) {
+            for (int gx = 0; gx < w; gx++) {
+                int px = x + gx, py = y + gy, a = alpha[gy * w + gx];
+
+                if (a && px >= 0 && px < c->w && py >= 0 && py < c->h) {
+                    uint16_t *p = &c->pixels[py * c->w + px];
+                    *p = color_mix(*p, color, (uint32_t)a);
+                }
+            }
+        }
+        x += w;
     }
+    return x;
 }
 
-int canvas_text_width(const char *text, int scale)
+int canvas_text_width(const char *text)
 {
-    int n = (int)strlen(text);
+    int w = 0;
 
-    return n ? (n * (FONT_W + 1) - 1) * scale : 0;
+    for (; *text; text++)
+        w += font_width[glyph_index(*text)];
+    return w;
+}
+
+#define SOAK 16 // time a pixel takes to reach full strength
+
+void canvas_title(Canvas *top, int from, int to)
+{
+    const uint16_t *paper = art_top + TITLE_Y * SCREEN_W;
+    uint16_t *out = top->pixels + TITLE_Y * SCREEN_W;
+
+    for (int i = 0; i < TITLE_H * SCREEN_W; i++) {
+        int when = title_when[i], wet = to - when;
+
+        if (wet <= 0 || from - when >= SOAK || title_cover[i] == 0)
+            continue;
+        if (wet > SOAK)
+            wet = SOAK;
+        out[i] = color_mix(paper[i], COL_INK, (uint32_t)(title_cover[i] * wet) / SOAK);
+    }
 }

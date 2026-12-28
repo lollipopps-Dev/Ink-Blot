@@ -1,5 +1,4 @@
-// Both screens as 8-bit bitmaps. Draw into the canvases in main RAM, then
-// upload the rows that changed.
+// Both screens as 15-bit colour bitmaps, with the 3D layer over the bottom one.
 #ifndef INKBLOT_VIDEO_H
 #define INKBLOT_VIDEO_H
 
