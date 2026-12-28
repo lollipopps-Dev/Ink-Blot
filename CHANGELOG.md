@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.1.0 (in playtest, not released)
+## v0.1.0 (2026-12-28)
 
 - The ROM boots with one ink-wash landscape painted across both screens, in 15-bit colour.
 - The title soaks into the paper stroke by stroke.

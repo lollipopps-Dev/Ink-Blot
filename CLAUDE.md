@@ -2,7 +2,7 @@
 
 Nintendo DS homebrew puzzle game in C. Blot walks by himself; the player draws ink lines to guide him to the exit.
 
-**Current milestone: 1 (v0.1.0), built and waiting for the user's playtest.**
+**Current milestone: 2 (v0.2.0), in progress. Milestone 1 (v0.1.0) is approved and released.**
 
 ## Commands
 
@@ -37,7 +37,6 @@ To install it with the project's own package manager, follow https://blocksds.sk
 - 3D positions have 64 steps per pixel.
 - Art is dithered to 15-bit colour to hide banding.
 - Drawing goes to a canvas in main RAM, then changed rows are copied to VRAM by 32-bit DMA. VRAM ignores 8-bit writes.
-- Palette index 0 is the cream paper and also the backdrop.
 - No floats in game code. Use fixed point.
 - BlocksDS comes from its official Docker image in cloud sessions, because its package host was blocked there. The layers are pinned by SHA-256.
 
